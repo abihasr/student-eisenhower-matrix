@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Eisenhower Matrix</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        .header h1 {
+            font-size: 36px;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        .header p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+        .info-section {
+            padding: 25px 30px;
+            background: #f8f9fa;
+            border-bottom: 3px solid #e9ecef;
+        }
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        .info-card {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .info-card h3 {
+            font-size: 14px;
+            color: #667eea;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .info-card input, .info-card select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        .main-content {
+            padding: 30px;
+        }
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .button-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        .btn-secondary {
+            background: #3498db;
+            color: white;
+        }
+        .btn-secondary:hover {
+            background: #2980b9;
+        }
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+        }
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+        .matrix-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .quadrant {
+            border-radius: 12px;
+            padding: 20px;
+            min-height: 350px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        .quadrant::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+        }
+        .q1 {
+            background: linear-gradient(135deg, #ff6b6b15 0%, #ee5a6f15 100%);
+            border: 2px solid #ff6b6b;
+        }
+        .q1::before {
+            background: linear-gradient(90deg, #ff6b6b 0%, #ee5a6f 100%);
+        }
+        .q2 {
+            background: linear-gradient(135deg, #4ecdc415 0%, #44a08d15 100%);
+            border: 2px solid #4ecdc4;
+        }
+        .q2::before {
+            background: linear-gradient(90deg, #4ecdc4 0%, #44a08d 100%);
+        }
+        .q3 {
+            background: linear-gradient(135deg, #ffd93d15 0%, #f6c23e15 100%);
+            border: 2px solid #ffd93d;
+        }
+        .q3::before {
+            background: linear-gradient(90deg, #ffd93d 0%, #f6c23e 100%);
+        }
+        .q4 {
+            background: linear-gradient(135deg, #a8dadc15 0%, #457b9d15 100%);
+            border: 2px solid #a8dadc;
+        }
+        .q4::before {
+            background: linear-gradient(90deg, #a8dadc 0%, #457b9d 100%);
+        }
+        .quadrant-header {
+            margin-bottom: 15px;
+        }
+        .quadrant h2 {
+            font-size: 22px;
+            margin-bottom: 5px;
+            color: #2c3e50;
+        }
+        .quadrant .subtitle {
+            font-size: 13px;
+            color: #7f8c8d;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        .quadrant .description {
+            font-size: 12px;
+            color: #95a5a6;
+            margin-bottom: 15px;
+            font-style: italic;
+        }
+        .task-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .task-item {
+            background: white;
+            padding: 12px;
+            border-radius: 8px;
+            border-left: 3px solid;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.08);
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            transition: all 0.2s;
+        }
+        .task-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 3px 10px rgba(0,0,0,0.15);
+        }
+        .q1 .task-item { border-left-color: #ff6b6b; }
+        .q2 .task-item { border-left-color: #4ecdc4; }
+        .q3 .task-item { border-left-color: #ffd93d; }
+        .q4 .task-item { border-left-color: #a8dadc; }
+        .task-checkbox {
+            margin-top: 2px;
+            cursor: pointer;
+            width: 18px;
+            height: 18px;
+        }
+        .task-input {
+            flex: 1;
+            border: none;
+            background: transparent;
+            font-size: 14px;
+            font-family: inherit;
+            color: #2c3e50;
+            outline: none;
+        }
+        .task-input::placeholder {
+            color: #bdc3c7;
+        }
+        .task-delete {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+        .task-item:hover .task-delete {
+            opacity: 1;
+        }
+        .task-delete:hover {
+            background: #c0392b;
+        }
+        .add-task-btn {
+            width: 100%;
+            padding: 10px;
+            background: rgba(255,255,255,0.6);
+            border: 2px dashed #bdc3c7;
+            border-radius: 8px;
+            color: #7f8c8d;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 10px;
+        }
+        .add-task-btn:hover {
+            background: rgba(255,255,255,0.9);
+            border-color: #95a5a6;
+            color: #2c3e50;
+        }
+        .stats-section {
+            background: #f8f9fa;
+            padding: 20px 30px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            border-top: 3px solid #e9ecef;
+        }
+        .stat-card {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .stat-number {
+            font-size: 32px;
+            font-weight: bold;
+            color: #667eea;
+        }
+        .stat-label {
+            font-size: 12px;
+            color: #7f8c8d;
+            text-transform: uppercase;
+            margin-top: 5px;
+        }
+        .instructions {
+            margin-top: 20px;
+            padding: 20px;
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            border-radius: 8px;
+        }
+        .instructions h3 {
+            color: #856404;
+            margin-bottom: 10px;
+        }
+        .instructions ol {
+            margin-left: 20px;
+            color: #856404;
+        }
+        .instructions li {
+            margin: 8px 0;
+        }
+        @media (max-width: 768px) {
+            .matrix-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎓 Student Eisenhower Matrix</h1>
+            <p>Prioritize your academic and personal tasks effectively</p>
+        </div>
+
+        <div class="info-section">
+            <div class="info-grid">
+                <div class="info-card">
+                    <h3>📅 Week Of</h3>
+                    <input type="date" id="weekDate">
+                </div>
+                <div class="info-card">
+                    <h3>👤 Student Name</h3>
+                    <input type="text" id="studentName" placeholder="Enter your name">
+                </div>
+                <div class="info-card">
+                    <h3>📚 Subject/Course</h3>
+                    <input type="text" id="course" placeholder="e.g., Computer Science">
+                </div>
+                <div class="info-card">
+                    <h3>🎯 Focus Area</h3>
+                    <select id="focusArea">
+                        <option value="">Select focus...</option>
+                        <option value="exams">Exam Preparation</option>
+                        <option value="assignments">Assignments</option>
+                        <option value="projects">Projects</option>
+                        <option value="general">General Studies</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="controls">
+                <div class="button-group">
+                    <button class="btn-primary" onclick="downloadCSV()">📥 Download CSV</button>
+                    <button class="btn-secondary" onclick="printMatrix()">🖨️ Print</button>
+                    <button class="btn-secondary" onclick="saveToFile()">💾 Save Data</button>
+                    <button class="btn-danger" onclick="clearAll()">🗑️ Clear All</button>
+                </div>
+            </div>
+
+            <div class="matrix-container">
+                <div class="quadrant q1">
+                    <div class="quadrant-header">
+                        <h2>🔥 DO FIRST</h2>
+                        <div class="subtitle">Urgent & Important</div>
+                        <div class="description">Crisis situations, deadlines, urgent problems</div>
+                    </div>
+                    <div class="task-list" id="q1-tasks"></div>
+                    <button class="add-task-btn" onclick="addTask('q1')">+ Add Task</button>
+                </div>
+
+                <div class="quadrant q2">
+                    <div class="quadrant-header">
+                        <h2>📅 SCHEDULE</h2>
+                        <div class="subtitle">Not Urgent & Important</div>
+                        <div class="description">Long-term planning, skill development, relationship building</div>
+                    </div>
+                    <div class="task-list" id="q2-tasks"></div>
+                    <button class="add-task-btn" onclick="addTask('q2')">+ Add Task</button>
+                </div>
+
+                <div class="quadrant q3">
+                    <div class="quadrant-header">
+                        <h2>👥 DELEGATE</h2>
+                        <div class="subtitle">Urgent & Not Important</div>
+                        <div class="description">Interruptions, some calls/emails, other people's priorities</div>
+                    </div>
+                    <div class="task-list" id="q3-tasks"></div>
+                    <button class="add-task-btn" onclick="addTask('q3')">+ Add Task</button>
+                </div>
+
+                <div class="quadrant q4">
+                    <div class="quadrant-header">
+                        <h2>❌ ELIMINATE</h2>
+                        <div class="subtitle">Not Urgent & Not Important</div>
+                        <div class="description">Time wasters, busy work, excessive social media</div>
+                    </div>
+                    <div class="task-list" id="q4-tasks"></div>
+                    <button class="add-task-btn" onclick="addTask('q4')">+ Add Task</button>
+                </div>
+            </div>
+
+            <div class="instructions">
+                <h3>📖 How to Use This Matrix</h3>
+                <ol>
+                    <li><strong>Fill in your details</strong> at the top (week, name, course, focus area)</li>
+                    <li><strong>Add tasks</strong> by clicking "+ Add Task" in each quadrant</li>
+                    <li><strong>Check off tasks</strong> as you complete them</li>
+                    <li><strong>Download CSV</strong> to import into Google Sheets for advanced tracking</li>
+                    <li><strong>Save Data</strong> to download a JSON file you can reload later</li>
+                    <li><strong>Share</strong> your matrix with classmates by printing or exporting</li>
+                </ol>
+            </div>
+        </div>
+
+        <div class="stats-section">
+            <div class="stat-card">
+                <div class="stat-number" id="stat-q1">0</div>
+                <div class="stat-label">Do First Tasks</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="stat-q2">0</div>
+                <div class="stat-label">Scheduled Tasks</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="stat-q3">0</div>
+                <div class="stat-label">To Delegate</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="stat-q4">0</div>
+                <div class="stat-label">To Eliminate</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="stat-completed">0</div>
+                <div class="stat-label">Completed</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let taskCounter = 0;
+        const tasks = { q1: [], q2: [], q3: [], q4: [] };
+
+        function setDefaultDate() {
+            const today = new Date();
+            document.getElementById('weekDate').valueAsDate = today;
+        }
+
+        function addTask(quadrant) {
+            const taskId = `task-${quadrant}-${taskCounter++}`;
+            const taskDiv = document.createElement('div');
+            taskDiv.className = 'task-item';
+            taskDiv.innerHTML = `
+                <input type="checkbox" class="task-checkbox" onchange="updateStats()">
+                <input type="text" class="task-input" placeholder="Enter task...">
+                <button class="task-delete" onclick="deleteTask('${taskId}', '${quadrant}')">✕</button>
+            `;
+            taskDiv.id = taskId;
+            
+            document.getElementById(`${quadrant}-tasks`).appendChild(taskDiv);
+            tasks[quadrant].push(taskId);
+            updateStats();
+            
+            taskDiv.querySelector('.task-input').focus();
+        }
+
+        function deleteTask(taskId, quadrant) {
+            const task = document.getElementById(taskId);
+            if (task) {
+                task.remove();
+                tasks[quadrant] = tasks[quadrant].filter(id => id !== taskId);
+                updateStats();
+            }
+        }
+
+        function updateStats() {
+            document.getElementById('stat-q1').textContent = tasks.q1.length;
+            document.getElementById('stat-q2').textContent = tasks.q2.length;
+            document.getElementById('stat-q3').textContent = tasks.q3.length;
+            document.getElementById('stat-q4').textContent = tasks.q4.length;
+            
+            const completed = document.querySelectorAll('.task-checkbox:checked').length;
+            document.getElementById('stat-completed').textContent = completed;
+        }
+
+        function getAllTasks() {
+            const data = {
+                info: {
+                    weekDate: document.getElementById('weekDate').value,
+                    studentName: document.getElementById('studentName').value,
+                    course: document.getElementById('course').value,
+                    focusArea: document.getElementById('focusArea').value
+                },
+                quadrants: {}
+            };
+
+            ['q1', 'q2', 'q3', 'q4'].forEach(q => {
+                const taskList = document.getElementById(`${q}-tasks`);
+                const taskItems = taskList.querySelectorAll('.task-item');
+                data.quadrants[q] = Array.from(taskItems).map(item => ({
+                    text: item.querySelector('.task-input').value,
+                    completed: item.querySelector('.task-checkbox').checked
+                }));
+            });
+
+            return data;
+        }
+
+        function downloadCSV() {
+            const data = getAllTasks();
+            
+            let csv = `Student Eisenhower Matrix\n`;
+            csv += `Week: ${data.info.weekDate},Student: ${data.info.studentName},Course: ${data.info.course},Focus: ${data.info.focusArea}\n\n`;
+            csv += `DO FIRST (Urgent & Important),Status,SCHEDULE (Not Urgent & Important),Status\n`;
+            
+            const maxLength = Math.max(data.quadrants.q1.length, data.quadrants.q2.length);
+            for (let i = 0; i < maxLength; i++) {
+                const q1Task = data.quadrants.q1[i] || { text: '', completed: false };
+                const q2Task = data.quadrants.q2[i] || { text: '', completed: false };
+                csv += `"${q1Task.text}",${q1Task.completed ? '✓' : ''},`;
+                csv += `"${q2Task.text}",${q2Task.completed ? '✓' : ''}\n`;
+            }
+            
+            csv += `\nDELEGATE (Urgent & Not Important),Status,ELIMINATE (Not Urgent & Not Important),Status\n`;
+            
+            const maxLength2 = Math.max(data.quadrants.q3.length, data.quadrants.q4.length);
+            for (let i = 0; i < maxLength2; i++) {
+                const q3Task = data.quadrants.q3[i] || { text: '', completed: false };
+                const q4Task = data.quadrants.q4[i] || { text: '', completed: false };
+                csv += `"${q3Task.text}",${q3Task.completed ? '✓' : ''},`;
+                csv += `"${q4Task.text}",${q4Task.completed ? '✓' : ''}\n`;
+            }
+
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            const fileName = `eisenhower_matrix_${data.info.studentName || 'student'}_${data.info.weekDate || 'date'}.csv`;
+            link.setAttribute('href', url);
+            link.setAttribute('download', fileName);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        }
+
+        function saveToFile() {
+            const data = getAllTasks();
+            const json = JSON.stringify(data, null, 2);
+            const blob = new Blob([json], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            const fileName = `matrix_save_${data.info.studentName || 'student'}_${Date.now()}.json`;
+            link.setAttribute('href', url);
+            link.setAttribute('download', fileName);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        }
+
+        function printMatrix() {
+            window.print();
+        }
+
+        function clearAll() {
+            if (confirm('Are you sure you want to clear all tasks? This cannot be undone.')) {
+                ['q1', 'q2', 'q3', 'q4'].forEach(q => {
+                    document.getElementById(`${q}-tasks`).innerHTML = '';
+                    tasks[q] = [];
+                });
+                updateStats();
+            }
+        }
+
+        window.onload = function() {
+            setDefaultDate();
+            ['q1', 'q2', 'q3', 'q4'].forEach(q => {
+                addTask(q);
+                addTask(q);
+            });
+        };
+    </script>
+</body>
+</html>
